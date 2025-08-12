@@ -14,8 +14,7 @@ Route::post('/login', [UserController::class, 'login'])->name('userLogin');
 // Protect notes API with sanctum auth
 Route::middleware('auth:sanctum')->group(function () {
   Route::apiResource('notes', NoteController::class);
+  Route::post('/logout', [UserController::class, 'logout'])->name('logout');
+  Route::get('/me', [UserController::class, 'me']);
 });
 
-Route::middleware('auth:sanctum')->get('/me', function (Request $request) {
-  return response()->json($request->user());
-});

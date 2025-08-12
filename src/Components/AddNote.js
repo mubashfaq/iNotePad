@@ -1,10 +1,12 @@
 import { PlusCircle, Save, X } from 'lucide-react';
-import React, { useState} from 'react';
-import { Link } from 'react-router-dom';
-import { createNote } from '../Context/NoteState';
+import React, { useState, useContext } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import NoteContext from '../Context/NoteContext';
 
 export default function AddNote() {
-  
+  const navigate = useNavigate();
+  const { addNote } = useContext(NoteContext); // ✅ use addNote from context
+
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [category, setCategory] = useState("");
@@ -12,20 +14,19 @@ export default function AddNote() {
   async function handleSubmit(e) {
     e.preventDefault();
 
-    // Basic validation
-    if (!title.trim() || !content.trim()) {
+    if (!title.trim() || !content.trim() || !category.trim()) {
       alert("Title and content are required!");
       return;
     }
 
     try {
-      let data = await createNote(title, category, content);
-      console.log("Note created:", data);
-
-      // Reset form
-      setTitle("");
-      setContent("");
-      setCategory("");
+      const res = await addNote(title, category, content); // ✅ call context function
+      if (res.success) {
+        alert("Note Created Successfully");
+        navigate("/");
+      } else {
+        alert("Failed to create note");
+      }
     } catch (error) {
       console.error("Error creating note:", error);
     }
@@ -58,7 +59,7 @@ export default function AddNote() {
             <label className="form-label">Category</label>
             <input
               type="text"
-              placeholder="Enter category (optional)..."
+              placeholder="Enter category..."
               className="form-input"
               value={category}
               onChange={(e) => setCategory(e.target.value)}

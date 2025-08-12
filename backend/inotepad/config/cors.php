@@ -4,10 +4,6 @@
 return [
   'paths' => [
     'api/*',
-    'sanctum/csrf-cookie',
-    'login',
-    'logout',
-    'signUp'
   ],
 
 
@@ -26,5 +22,5 @@ return [
 
   'max_age' => 0,
 
-  'supports_credentials' => true,
+  'supports_credentials' => false,
 ];

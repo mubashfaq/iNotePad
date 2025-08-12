@@ -1,9 +1,25 @@
 import React from 'react';
 import { Trash2, Edit3, } from 'lucide-react'
+import { deleteNote } from '../Context/NoteState';
+
 
 
 export default function Notes(props) {
-  const { note } = props;
+  const { note, onDelete } = props;
+
+  const handleDelete = async () => {
+    try {
+      const res = await deleteNote(note.id);
+      if (res.success) {
+        onDelete(note.id); // update state in parent
+      } else {
+        alert(res.message || 'Failed to delete note');
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Something went wrong');
+    }
+  };
   return (
     <div key={note.id} className="note-card">
       <div className="note-header">
@@ -24,8 +40,9 @@ export default function Notes(props) {
           >
             <Edit3 className="btn-icon" />
             Edit
+            
           </button>
-          <button
+          <button onClick={handleDelete}
             className="btn btn-danger btn-sm"
           >
             <Trash2 className="btn-icon" />

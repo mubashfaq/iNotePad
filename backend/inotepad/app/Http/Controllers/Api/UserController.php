@@ -153,6 +153,29 @@ class UserController extends Controller
     }
 
 
+    public function me(Request $request)
+    {
+        return response()->json([
+            'success' => true,
+            'user' => $request->user()
+        ]);
+    }
+
+
+
+    /**
+     * Logout the specified resource in storage.
+     */
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Logged out successfully'
+        ]);
+    }
+
     /**
      * Update the specified resource in storage.
      */

@@ -14,9 +14,14 @@ class NoteController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $notes = Note::where('user_id', auth()->id())->orderBy("created_at", "desc")->paginate(10);
-        return response()->json([$notes]);
+        $notes = Note::where('user_id', auth()->id())->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $notes
+        ]);
     }
+
 
     /**
      * Store a newly created resource in storage.
@@ -45,6 +50,7 @@ class NoteController extends Controller
             ]);
 
             return response()->json([
+                'success' => true,
                 'message' => 'Note created successfully',
                 'note' => $note
             ], 201);
@@ -95,12 +101,25 @@ class NoteController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Note $note)
+    public function destroy($id)
     {
+        $note = Note::where('id', $id)
+            ->where('user_id', auth()->id())
+            ->first();
+
+        if (!$note) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Note not found or not authorized'
+            ], 404);
+        }
+
         $note->delete();
 
         return response()->json([
+            'success' => true,
             'message' => 'Note deleted successfully'
         ]);
     }
+
 }

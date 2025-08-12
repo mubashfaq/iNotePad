@@ -6,22 +6,39 @@ import AddNote from './Components/AddNote';
 import NoteList from './Components/NoteList';
 import LoginPage from './Components/auth/Login';
 import SignupPage from './Components/auth/SignUp';
+import StartPage from './Components/StartPage';
+import ProtectedRoute from './Components/ProtectedRoute';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 
 function AppLayout() {
   const location = useLocation();
-
-  // Hide Navbar on login and signup pages
   const hideNavbar = location.pathname === '/login' || location.pathname === '/signUp';
 
   return (
     <>
       {!hideNavbar && <Navbar />}
       <Routes>
-        <Route path='/' element={<NoteList />} />
-        <Route path='/addNote' element={<AddNote />} />
-        <Route path='/signUp' element={<SignupPage />} />
-        <Route path='/login' element={<LoginPage />} />
+        <Route path="/start" element={<StartPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signUp" element={<SignupPage />} />
+
+        {/* Protected Routes */}
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <NoteList />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/addNote"
+          element={
+            <ProtectedRoute>
+              <AddNote />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </>
   );

@@ -1,9 +1,10 @@
 import { LogIn, Mail, Lock, Eye, EyeOff, UserPlus } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useContext } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { login } from '../../Context/NoteState';
+import NoteContext from '../../Context/NoteContext';
 
 function LoginPage() {
+  const { login } = useContext(NoteContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
