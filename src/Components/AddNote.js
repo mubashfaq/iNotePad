@@ -2,10 +2,12 @@ import { PlusCircle, Save, X } from 'lucide-react';
 import React, { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import NoteContext from '../Context/NoteContext';
+import AlertContext from '../Context/AlertContext';
 
 export default function AddNote() {
   const navigate = useNavigate();
   const { addNote } = useContext(NoteContext); // ✅ use addNote from context
+  const {showAlert} = useContext(AlertContext);
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -15,17 +17,17 @@ export default function AddNote() {
     e.preventDefault();
 
     if (!title.trim() || !content.trim() || !category.trim()) {
-      alert("Title and content are required!");
+      showAlert("Title and content are required!","danger");
       return;
     }
 
     try {
       const res = await addNote(title, category, content); // ✅ call context function
       if (res.success) {
-        alert("Note Created Successfully");
+        showAlert("Note Created Successfully","success");
         navigate("/");
       } else {
-        alert("Failed to create note");
+        showAlert("Failed to create note","danger");
       }
     } catch (error) {
       console.error("Error creating note:", error);

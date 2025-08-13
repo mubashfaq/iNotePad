@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import NoteContext from './NoteContext';
+
 const API_URL = "http://localhost:8000/api";
 
 // Token management functions
@@ -45,9 +46,16 @@ export async function deleteNote(noteId) {
   return res.json();
 }
 
-export async function name(params) {
-  
+export async function updateNote(id, title, category, content) {
+  const res = await fetch(`${API_URL}/notes/${id}`, {
+    method: 'PUT', // or 'PATCH' if you only update some fields
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ title, category, content })
+  });
+  return res.json();
 }
+
+
 
 export async function signUp(name, email, password) {
   const res = await fetch(`${API_URL}/users`, {
@@ -78,38 +86,10 @@ const NoteState = (props) => {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
+  const [initialized, setInitialized] = useState(false);
 
-  const fetchNotes = async () => {
-    setLoading(true);
-    try {
-      const res = await getNote();
-      if (res.success) {
-        const notesArray = Array.isArray(res.data) ? res.data : [];
-        setNotes(notesArray);
-      } else {
-        setNotes([]);
-      }
-    } catch (error) {
-      console.error('Error fetching notes:', error);
-      setNotes([]);
-    }
-    setLoading(false);
-  };
-
-  const fetchUser = async () => {
-    try {
-      const res = await getUser();
-      if (res.success) {
-        setUser(res.user);
-      }
-    } catch (error) {
-      console.error('Error fetching user:', error);
-      setUser(null);
-    }
-  };
-
-  // NEW: Login function that automatically fetches data
-  const login = async (email, password) => {
+  // LOGIN function
+  const login = useCallback(async (email, password) => {
     try {
       const res = await fetch(`${API_URL}/login`, {
         method: 'POST',
@@ -120,14 +100,18 @@ const NoteState = (props) => {
       const data = await res.json();
 
       if (data.success && data.data?.token) {
-        // Set token first
         setToken(data.data.token);
-
-        // Set user in state
         setUser(data.data.user);
 
-        // Automatically fetch notes after successful login
-        await fetchNotes();
+        // Fetch notes after login
+        try {
+          const notesRes = await getNote();
+          setNotes(notesRes.success ? (Array.isArray(notesRes.data) ? notesRes.data : []) : []);
+        } catch (error) {
+          console.error('Error fetching notes after login:', error);
+          setNotes([]);
+        }
+        setLoading(false);
       }
 
       return data;
@@ -135,21 +119,19 @@ const NoteState = (props) => {
       console.error('Login error:', error);
       return { success: false, message: 'Login failed' };
     }
-  };
+  }, []);
 
-  const addNote = async (title, category, content) => {
+  // ADD NOTE function
+  const addNote = useCallback(async (title, category, content) => {
     const res = await createNote(title, category, content);
-
     if (res.success) {
-      setNotes(prevNotes => {
-        const updatedNotes = [res.note, ...prevNotes];
-        return updatedNotes;
-      });
+      setNotes(prevNotes => [res.note, ...prevNotes]);
     }
     return res;
-  };
+  }, []);
 
-  const logout = async () => {
+  // LOGOUT function
+  const logout = useCallback(async () => {
     try {
       await logoutApi();
     } catch (error) {
@@ -158,45 +140,80 @@ const NoteState = (props) => {
     removeToken();
     setUser(null);
     setNotes([]);
-  };
+    setLoading(false);
+  }, []);
 
-  const handleDeleteFromState = (id) => {
+  // DELETE function
+  const handleDeleteFromState = useCallback((id) => {
     setNotes((prevNotes) => prevNotes.filter((n) => n.id !== id));
-  };
+  }, []);
 
-  // Check for existing token on app load
+  // FETCH NOTES function
+  const fetchNotes = useCallback(async () => {
+    if (!initialized) return; // Prevent calling before initialization
+
+    setLoading(true);
+    try {
+      const res = await getNote();
+      setNotes(res.success ? (Array.isArray(res.data) ? res.data : []) : []);
+    } catch (error) {
+      console.error('Error fetching notes:', error);
+      setNotes([]);
+    }
+    setLoading(false);
+  }, [initialized]);
+
+  // Initialize app - ONLY RUNS ONCE
   useEffect(() => {
     const initializeApp = async () => {
       const token = getToken();
+
       if (token) {
-        await fetchUser();
-        await fetchNotes();
-      } else {
-        setLoading(false);
+        try {
+          // Fetch user
+          const userRes = await getUser();
+          if (userRes.success) {
+            setUser(userRes.user);
+
+            // Fetch notes
+            const notesRes = await getNote();
+            setNotes(notesRes.success ? (Array.isArray(notesRes.data) ? notesRes.data : []) : []);
+          } else {
+            // Invalid token, remove it
+            removeToken();
+            setUser(null);
+            setNotes([]);
+          }
+        } catch (error) {
+          console.error('Initialization error:', error);
+          removeToken();
+          setUser(null);
+          setNotes([]);
+        }
       }
+
+      setLoading(false);
+      setInitialized(true);
     };
 
     initializeApp();
-  }, []);
+  }, []); // This will only run once when component mounts
 
-  // Alternative: Watch for user changes and fetch notes
-  useEffect(() => {
-    if (user && getToken()) {
-      fetchNotes();
-    }
-  }, [user]);
+  // Memoize context value to prevent unnecessary re-renders
+  const contextValue = useMemo(() => ({
+    user,
+    notes,
+    setNotes,
+    loading,
+    login,
+    logout,
+    addNote,
+    fetchNotes,
+    handleDeleteFromState
+  }), [user, notes, setNotes, loading, login, logout, addNote, fetchNotes, handleDeleteFromState]);
 
   return (
-    <NoteContext.Provider value={{
-      user,
-      notes,
-      loading,
-      login,  // Expose login function
-      logout,
-      addNote,
-      fetchNotes,
-      handleDeleteFromState
-    }}>
+    <NoteContext.Provider value={contextValue}>
       {props.children}
     </NoteContext.Provider>
   );

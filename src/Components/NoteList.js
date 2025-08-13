@@ -5,7 +5,7 @@ import NoteContext from '../Context/NoteContext';
 import Notes from './Notes';
 
 function NoteList() {
-  const { notes, loading, handleDeleteFromState } = useContext(NoteContext);
+  const { notes, setNotes, loading, handleDeleteFromState } = useContext(NoteContext);
 
   if (loading) {
     return (
@@ -82,7 +82,11 @@ function NoteList() {
       ) : (
         <div className="notes-grid">
           {validNotes.map(note => (
-            <Notes key={note.id} note={note} onDelete={handleDeleteFromState} />
+            <Notes key={note.id} note={note} onDelete={handleDeleteFromState} onUpdate={(updatedNote) => {
+              setNotes(prevNotes =>
+                prevNotes.map(n => n.id === updatedNote.id ? updatedNote : n)
+              );
+            }} />
           ))}
         </div>
       )}

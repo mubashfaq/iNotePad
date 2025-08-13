@@ -87,6 +87,7 @@ class NoteController extends Controller
     {
         $validated = $request->validate([
             'title' => 'sometimes|required|string|max:255',
+            'category' => 'string',
             'content' => 'string',
         ]);
 
@@ -94,7 +95,8 @@ class NoteController extends Controller
 
         return response()->json([
             'message' => 'Note updated successfully',
-            'note' => $note->fresh()
+            'note' => $note->fresh(),
+            'success' => true,
         ]);
     }
 

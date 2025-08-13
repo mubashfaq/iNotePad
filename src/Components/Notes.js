@@ -1,23 +1,39 @@
-import React from 'react';
+import React, { useState, useContext } from 'react';
 import { Trash2, Edit3, } from 'lucide-react'
 import { deleteNote } from '../Context/NoteState';
+import EditNoteModal from './EditNote';
+import AlertContext from '../Context/AlertContext';
 
 
 
 export default function Notes(props) {
   const { note, onDelete } = props;
+  const { showAlert } = useContext(AlertContext);
+
+  const [selectedNote, setSelectedNote] = useState(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  const openEditModal = (note) => {
+    setSelectedNote(note);
+    setIsEditModalOpen(true);
+  }
+
+  const closeEditModal = () => {
+    setSelectedNote(null);
+    setIsEditModalOpen(false);
+  }
 
   const handleDelete = async () => {
     try {
       const res = await deleteNote(note.id);
       if (res.success) {
         onDelete(note.id); // update state in parent
+        showAlert('Note delete successfully!', "success");
       } else {
-        alert(res.message || 'Failed to delete note');
+        showAlert('Failed to delete note.', "danger");
       }
     } catch (error) {
-      console.error(error);
-      alert('Something went wrong');
+      showAlert('Something went wrong', 'danger');
     }
   };
   return (
@@ -35,21 +51,31 @@ export default function Notes(props) {
           )}
         </div>
         <div className="note-actions">
-          <button
-            className="btn btn-outline btn-sm"
+          <button onClick={() => openEditModal(note)}
+            className="btn btn-auth btn-outline btn-sm"
           >
             <Edit3 className="btn-icon" />
             Edit
-            
+
           </button>
           <button onClick={handleDelete}
-            className="btn btn-danger btn-sm"
+            className="btn btn-auth btn-danger btn-sm"
           >
             <Trash2 className="btn-icon" />
             Delete
           </button>
         </div>
       </div>
+      <EditNoteModal
+        isOpen={isEditModalOpen}
+        note={selectedNote}
+        isClose={closeEditModal}
+        onSave={(updatedNote) => {
+          props.onUpdate(updatedNote); // Call parent’s updater
+        }}
+      />
+
+
     </div>
   );
 }

@@ -9,8 +9,6 @@ export default function Navbar() {
 
 
   useEffect(() => {
-    // console.log(location.pathname)
-
   }, [location]);
   return (
     <div>
@@ -33,7 +31,7 @@ export default function Navbar() {
             <div className="d-flex align-items-center">
               {user ? (
                 <>
-                  <span className="nav-link me-2">Hello, {user.name}</span>
+                  <h6 className=" me-2">Hello, {user.name}</h6>
                   <button className="btn btn-auth btn-danger" onClick={logout} >Logout</button>
                 </>
               ) : (

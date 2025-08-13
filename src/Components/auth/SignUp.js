@@ -1,7 +1,8 @@
 import { UserPlus, Mail, Lock, Eye, EyeOff, User, LogIn } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useContext } from 'react'
 import { signUp } from '../../Context/NoteState'; // make sure this matches your export type
 import { Link, useNavigate } from 'react-router-dom';
+import AlertContext from '../../Context/AlertContext';
 
 function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -14,25 +15,28 @@ function SignupPage() {
   const [agree, setAgree] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { showAlert } = useContext(AlertContext);
 
   async function handleSubmit(e) {
     e.preventDefault();
 
     // Basic validation
     if (!name || !email || !password || !confirmPassword) {
-      alert("Please fill in all fields.");
+      showAlert("Please fill in all fields.", "danger");
+      // alert('error');
+
       return;
     }
     if (password.length < 6) {
-      alert("Password must be at least 6 characters.");
+      showAlert("Password must be at least 6 characters.", "danger");
       return;
     }
     if (password !== confirmPassword) {
-      alert("Passwords do not match.");
+      showAlert("Passwords do not match.", "danger");
       return;
     }
     if (!agree) {
-      alert("You must agree to the Terms of Service and Privacy Policy.");
+      showAlert("You must agree to the Terms of Service and Privacy Policy.", "info");
       return;
     }
 
@@ -40,11 +44,11 @@ function SignupPage() {
     try {
       let data = await signUp(name, email, password, confirmPassword);
       console.log("Signup successful:", data);
-      alert("Account created successfully!");
+      showAlert("Account created successfully!", "success");
       navigate('/login');
     } catch (error) {
       console.error("Signup error:", error);
-      alert("Signup failed. Please try again.");
+      showAlert("Signup failed. Please try again.", "danger");
     } finally {
       setLoading(false);
     }

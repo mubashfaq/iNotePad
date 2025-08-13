@@ -2,9 +2,11 @@ import { LogIn, Mail, Lock, Eye, EyeOff, UserPlus } from 'lucide-react'
 import { useState, useContext } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import NoteContext from '../../Context/NoteContext';
+import AlertContext from '../../Context/AlertContext';
 
 function LoginPage() {
   const { login } = useContext(NoteContext);
+  const { showAlert } = useContext(AlertContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -15,7 +17,7 @@ function LoginPage() {
     e.preventDefault();
 
     if (!email || !password) {
-      alert("Please fill in both email and password.");
+      showAlert("Please fill in both email and password.","danger");
       return;
     }
 
@@ -23,14 +25,14 @@ function LoginPage() {
     try {
       let data = await login(email, password);
       if (data.success) {
-        alert("Login successful!");
+        showAlert("Login successful!","success");
         navigate("/"); // redirect to NoteList page
       } else {
-        alert(data.message || "Invalid credentials.");
+        showAlert( "Invalid credentials.","warning");
       }
     } catch (error) {
       console.error(error);
-      alert("Something went wrong. Please try again.");
+      showAlert("Something went wrong. Please try again.","danger");
     } finally {
       setLoading(false);
     }
